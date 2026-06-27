@@ -58,7 +58,21 @@ from isaaclab.envs import (
     multi_agent_to_single_agent,
 )
 from isaaclab.utils.dict import print_dict
-from isaaclab.utils.io import dump_pickle, dump_yaml
+from isaaclab.utils.io import dump_yaml
+try:
+    from isaaclab.utils.io import dump_pickle
+except ImportError:
+    import os
+    import pickle
+
+    def dump_pickle(filename, data):
+        if not filename.endswith(".pkl"):
+            filename += ".pkl"
+        dirname = os.path.dirname(filename)
+        if dirname:
+            os.makedirs(dirname, exist_ok=True)
+        with open(filename, "wb") as f:
+            pickle.dump(data, f)
 from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlVecEnvWrapper
 from isaaclab_tasks.utils import get_checkpoint_path
 from isaaclab_tasks.utils.hydra import hydra_task_config
